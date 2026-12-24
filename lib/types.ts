@@ -3,6 +3,7 @@ export type List = {
   user_id: string
   title: string
   created_at: string
+  open_count: number
 }
 
 export type Todo = {

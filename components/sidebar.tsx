@@ -1,27 +1,50 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { List } from '@/lib/types'
 import LogoutButton from '@/components/logout-button'
+import ConfirmDialog from '@/components/confirm-dialog'
 
 type Props = {
-  initialLists: List[]
+  lists: List[]
   selectedId: string | null
   onSelect: (list: List | null) => void
+  onCreated: (list: List) => void
+  onRenamed: (list: List) => void
+  onDeleted: (listId: string) => void
   onClose: () => void
   isOpen: boolean
 }
 
-export default function Sidebar({ initialLists, selectedId, onSelect, onClose, isOpen }: Props) {
-  const [lists, setLists] = useState<List[]>(initialLists)
+export default function Sidebar({
+  lists,
+  selectedId,
+  onSelect,
+  onCreated,
+  onRenamed,
+  onDeleted,
+  onClose,
+  isOpen,
+}: Props) {
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
   const [adding, setAdding] = useState(false)
+
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [renameError, setRenameError] = useState<string | null>(null)
+  const savingRenameRef = useRef(false)
+
+  const [pendingDelete, setPendingDelete] = useState<List | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     if (!isOpen) {
       setCreating(false)
       setNewName('')
+      setEditingId(null)
+      setEditTitle('')
+      setRenameError(null)
     }
   }, [isOpen])
 
@@ -38,8 +61,7 @@ export default function Sidebar({ initialLists, selectedId, onSelect, onClose, i
 
     if (res.ok) {
       const created: List = await res.json()
-      setLists(prev => [...prev, created])
-      onSelect(created)
+      onCreated({ ...created, open_count: created.open_count ?? 0 })
     }
 
     setNewName('')
@@ -47,12 +69,72 @@ export default function Sidebar({ initialLists, selectedId, onSelect, onClose, i
     setAdding(false)
   }
 
-  async function handleDelete(list: List) {
-    const res = await fetch(`/api/lists/${list.id}`, { method: 'DELETE' })
+  function startRename(list: List) {
+    setEditingId(list.id)
+    setEditTitle(list.title)
+    setRenameError(null)
+  }
 
-    if (res.ok) {
-      setLists(prev => prev.filter(l => l.id !== list.id))
-      if (selectedId === list.id) onSelect(null)
+  function cancelRename() {
+    setEditingId(null)
+    setEditTitle('')
+    setRenameError(null)
+  }
+
+  async function handleRenameSubmit(e: React.FormEvent, list: List) {
+    e.preventDefault()
+    if (savingRenameRef.current) return
+
+    const trimmed = editTitle.trim()
+    if (trimmed.length === 0) {
+      setRenameError('List name is required')
+      return
+    }
+    if (trimmed.length > 100) {
+      setRenameError('List name must be 100 characters or fewer')
+      return
+    }
+    if (trimmed === list.title) {
+      cancelRename()
+      return
+    }
+
+    savingRenameRef.current = true
+    setRenameError(null)
+
+    try {
+      const res = await fetch(`/api/lists/${list.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: trimmed }),
+      })
+
+      if (res.ok) {
+        const updated: Partial<List> = await res.json()
+        onRenamed({ ...list, title: updated.title ?? trimmed })
+        cancelRename()
+      } else {
+        setRenameError('Could not rename list')
+      }
+    } catch {
+      setRenameError('Could not rename list')
+    } finally {
+      savingRenameRef.current = false
+    }
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return
+    setDeleting(true)
+    const target = pendingDelete
+    try {
+      const res = await fetch(`/api/lists/${target.id}`, { method: 'DELETE' })
+      if (res.ok) {
+        onDeleted(target.id)
+        setPendingDelete(null)
+      }
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -89,7 +171,6 @@ export default function Sidebar({ initialLists, selectedId, onSelect, onClose, i
             >
               Add
             </button>
-        
           </form>
         ) : (
           <>
@@ -120,31 +201,111 @@ export default function Sidebar({ initialLists, selectedId, onSelect, onClose, i
         {lists.length === 0 && (
           <p className="text-base text-zinc-400 px-3 py-3">No lists yet.</p>
         )}
-        {lists.map(list => (
-          <div
-            key={list.id}
-            className={`group flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
-              selectedId === list.id
-                ? 'bg-turquoise/20'
-                : 'hover:bg-zinc-100'
-            }`}
-            onClick={() => onSelect(list)}
-          >
-            <span className="text-lg font-medium text-zinc-700 truncate">{list.title}</span>
-            <button
-              onClick={e => { e.stopPropagation(); handleDelete(list) }}
-              className="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-zinc-500 transition-all text-sm ml-2 shrink-0"
-              aria-label={`Delete ${list.title}`}
-            >
-              ✕
-            </button>
-          </div>
-        ))}
+        {lists.map(list => {
+          const isEditing = editingId === list.id
+          return (
+            <div key={list.id} className="mb-0.5">
+              <div
+                className={`group flex items-center justify-between px-3 py-1.5 md:py-2.5 rounded-lg cursor-pointer transition-colors ${
+                  selectedId === list.id
+                    ? 'bg-turquoise/20'
+                    : 'hover:bg-zinc-100'
+                }`}
+                onClick={() => {
+                  if (!isEditing) onSelect(list)
+                }}
+              >
+                {isEditing ? (
+                  <form
+                    onSubmit={e => handleRenameSubmit(e, list)}
+                    onClick={e => e.stopPropagation()}
+                    className="flex-1 min-w-0"
+                  >
+                    <input
+                      autoFocus
+                      type="text"
+                      value={editTitle}
+                      onChange={e => {
+                        setEditTitle(e.target.value)
+                        if (renameError) setRenameError(null)
+                      }}
+                      onKeyDown={e => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          cancelRename()
+                        }
+                      }}
+                      onBlur={() => {
+                        if (!savingRenameRef.current) cancelRename()
+                      }}
+                      aria-label={`Rename ${list.title}`}
+                      aria-invalid={Boolean(renameError)}
+                      className="w-full px-2.5 py-1.5 text-base rounded-lg border border-zinc-300 bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-turquoise"
+                    />
+                    {renameError && (
+                      <p role="alert" className="mt-1 text-xs text-red-600 px-1">
+                        {renameError}
+                      </p>
+                    )}
+                  </form>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <span className="text-lg font-medium text-zinc-700 truncate">{list.title}</span>
+                      <span
+                        aria-label={`${list.open_count} open`}
+                        className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-500"
+                      >
+                        {list.open_count}
+                      </span>
+                    </div>
+                    <div className="flex items-center shrink-0 ml-1">
+                      <button
+                        type="button"
+                        onClick={e => { e.stopPropagation(); startRename(list) }}
+                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1.5 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-600 transition-all"
+                        aria-label={`Rename ${list.title}`}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9" />
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={e => { e.stopPropagation(); setPendingDelete(list) }}
+                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1.5 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-600 transition-all text-sm"
+                        aria-label={`Delete ${list.title}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )
+        })}
       </nav>
 
       <div className="p-5 border-t border-zinc-100">
         <LogoutButton />
       </div>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete list?"
+        message={
+          pendingDelete
+            ? `Delete "${pendingDelete.title}"? All items in this list will also be deleted.`
+            : ''
+        }
+        confirmLabel="Delete"
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </aside>
   )
 }

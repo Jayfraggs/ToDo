@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/sidebar'
 import TodoView from '@/components/todo-view'
@@ -12,24 +12,29 @@ type Props = {
 }
 export default function DashboardShell({ initialLists, initialTodosByList, initials }: Props) {
   const router = useRouter()
-  const [selectedList, setSelectedList] = useState<List | null>(() => {
-    if (typeof window === 'undefined') return initialLists[0] ?? null
+  const [lists, setLists] = useState<List[]>(initialLists)
+  const [selectedListId, setSelectedListId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return initialLists[0]?.id ?? null
     const storedId = window.localStorage.getItem('selectedListId')
-    if (storedId) {
-      const match = initialLists.find(l => l.id === storedId)
-      if (match) return match
+    if (storedId && initialLists.some(l => l.id === storedId)) {
+      return storedId
     }
-    return initialLists[0] ?? null
+    return initialLists[0]?.id ?? null
   })
   const [drawerOpen, setDrawerOpen] = useState(false)
+
   useEffect(() => {
     const storedId = window.localStorage.getItem('selectedListId')
     if (!storedId) return
-    const match = initialLists.find(l => l.id === storedId)
-    if (match) setSelectedList(match)
+    if (initialLists.some(l => l.id === storedId)) {
+      setSelectedListId(storedId)
+    }
   }, [initialLists])
+
+  const selectedList = lists.find(l => l.id === selectedListId) ?? null
+
   function handleSelect(list: List | null) {
-    setSelectedList(list)
+    setSelectedListId(list?.id ?? null)
     if (list) {
       window.localStorage.setItem('selectedListId', list.id)
     } else {
@@ -37,6 +42,30 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
     }
     setDrawerOpen(false)
   }
+
+  function handleCreated(created: List) {
+    setLists(prev => [...prev, created])
+    handleSelect(created)
+  }
+
+  function handleRenamed(updated: List) {
+    setLists(prev => prev.map(l => (l.id === updated.id ? { ...l, title: updated.title } : l)))
+  }
+
+  function handleDeleted(listId: string) {
+    setLists(prev => prev.filter(l => l.id !== listId))
+    if (selectedListId === listId) {
+      handleSelect(null)
+    }
+  }
+
+  const handleOpenCountChange = useCallback((listId: string, openCount: number) => {
+    setLists(prev => {
+      const target = prev.find(l => l.id === listId)
+      if (!target || target.open_count === openCount) return prev
+      return prev.map(l => (l.id === listId ? { ...l, open_count: openCount } : l))
+    })
+  }, [])
 
   return (
     <div className="flex h-screen bg-white overflow-hidden">
@@ -51,9 +80,12 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
       {/* Drawer */}
       <div className={`fixed top-0 left-0 h-full z-30 transition-transform duration-300 ${drawerOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <Sidebar
-          initialLists={initialLists}
+          lists={lists}
           selectedId={selectedList?.id ?? null}
           onSelect={handleSelect}
+          onCreated={handleCreated}
+          onRenamed={handleRenamed}
+          onDeleted={handleDeleted}
           onClose={() => setDrawerOpen(false)}
           isOpen={drawerOpen}
         />
@@ -88,7 +120,12 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
           className="relative flex-1 overflow-hidden bg-zinc-50"
         >
           {selectedList ? (
-            <TodoView key={selectedList.id} list={selectedList} initialTodos={initialTodosByList[selectedList.id] ?? []} />
+            <TodoView
+              key={selectedList.id}
+              list={selectedList}
+              initialTodos={initialTodosByList[selectedList.id] ?? []}
+              onOpenCountChange={handleOpenCountChange}
+            />
           ) : (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6">
               <div className="text-5xl">✨</div>

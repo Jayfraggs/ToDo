@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase-server'
+import { getListsWithOpenCounts } from '@/lib/lists'
 import DashboardShell from '@/components/dashboard-shell'
-import type { List, Todo } from '@/lib/types'
+import type { Todo } from '@/lib/types'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -9,13 +10,9 @@ export default async function DashboardPage() {
 
   if (!user) redirect('/login')
 
-  const { data: lists } = await supabase
-    .from('lists')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: true })
+  const { lists } = await getListsWithOpenCounts(supabase, user.id)
 
-  const listIds = (lists ?? []).map(l => l.id)
+  const listIds = lists.map(l => l.id)
 
   const { data: todos } = listIds.length > 0
     ? await supabase
@@ -44,7 +41,7 @@ export default async function DashboardPage() {
 
   return (
     <DashboardShell
-      initialLists={(lists ?? []) as List[]}
+      initialLists={lists}
       initialTodosByList={todosByList}
       initials={initials}
     />

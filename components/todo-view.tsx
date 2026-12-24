@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { List, Todo } from '@/lib/types'
 import TodoDetailsSidebar from '@/components/todo-details-sidebar'
 import AddTodoForm from '@/components/add-todo-form'
@@ -9,11 +9,22 @@ import TodoListItem from '@/components/todo-list-item'
 type Props = {
   list: List
   initialTodos: Todo[]
+  onOpenCountChange: (listId: string, openCount: number) => void
 }
 
-export default function TodoView({ list, initialTodos }: Props) {
+export default function TodoView({ list, initialTodos, onOpenCountChange }: Props) {
   const [todos, setTodos] = useState<Todo[]>(initialTodos)
   const [selectedTodo, setSelectedTodo] = useState<Todo | null>(null)
+
+  const openCount = todos.filter(t => !t.completed).length
+  const prevOpenCountRef = useRef(openCount)
+
+  useEffect(() => {
+    if (prevOpenCountRef.current !== openCount) {
+      prevOpenCountRef.current = openCount
+      onOpenCountChange(list.id, openCount)
+    }
+  }, [openCount, list.id, onOpenCountChange])
 
   async function handleToggle(todo: Todo) {
     setTodos(prev => prev.map(t => t.id === todo.id ? { ...t, completed: !t.completed } : t))
@@ -44,7 +55,12 @@ export default function TodoView({ list, initialTodos }: Props) {
     <div className="h-full overflow-y-auto">
       <div className="w-full max-w-3xl mx-auto px-4 md:px-8 py-6 md:py-10 flex flex-col gap-6">
 
-        <h2 className="text-4xl font-extrabold text-zinc-800 tracking-tight">{list.title}</h2>
+        <div className="flex items-baseline gap-3 flex-wrap">
+          <h2 className="text-4xl font-extrabold text-zinc-800 tracking-tight">{list.title}</h2>
+          <span className="text-sm font-medium text-zinc-400">
+            {openCount} open
+          </span>
+        </div>
 
         <AddTodoForm
           listId={list.id}

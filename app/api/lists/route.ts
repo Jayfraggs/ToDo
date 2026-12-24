@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase-server'
+import { getListsWithOpenCounts } from '@/lib/lists'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
@@ -11,14 +12,8 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Step 2: query only this user's lists
-  // Supabase RLS enforces user_id filtering at the DB level,
-  // but we also filter explicitly here as a safety net
-  const { data: lists, error } = await supabase
-    .from('lists')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: true })
+  // Step 2: query only this user's lists with open todo counts
+  const { lists, error } = await getListsWithOpenCounts(supabase, user.id)
 
   if (error) {
     return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
@@ -52,5 +47,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
   }
 
-  return NextResponse.json(data, { status: 201 })
+  return NextResponse.json({ ...data, open_count: 0 }, { status: 201 })
 }
