@@ -22,6 +22,8 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
     return initialLists[0]?.id ?? null
   })
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [autoOpenCreate, setAutoOpenCreate] = useState(false)
+  const [lastCreatedListId, setLastCreatedListId] = useState<string | null>(null)
 
   useEffect(() => {
     const storedId = window.localStorage.getItem('selectedListId')
@@ -41,10 +43,12 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
       window.localStorage.removeItem('selectedListId')
     }
     setDrawerOpen(false)
+    setAutoOpenCreate(false)
   }
 
   function handleCreated(created: List) {
     setLists(prev => [...prev, created])
+    setLastCreatedListId(created.id)
     handleSelect(created)
   }
 
@@ -73,7 +77,7 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
       {drawerOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-20"
-          onClick={() => setDrawerOpen(false)}
+          onClick={() => { setDrawerOpen(false); setAutoOpenCreate(false) }}
         />
       )}
 
@@ -86,8 +90,9 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
           onCreated={handleCreated}
           onRenamed={handleRenamed}
           onDeleted={handleDeleted}
-          onClose={() => setDrawerOpen(false)}
+          onClose={() => { setDrawerOpen(false); setAutoOpenCreate(false) }}
           isOpen={drawerOpen}
+          autoOpenCreate={autoOpenCreate}
         />
       </div>
 
@@ -96,20 +101,22 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
         <AppHeader
           left={
             <button
+              type="button"
               onClick={() => setDrawerOpen(true)}
-              className="text-muted hover:text-ink-strong transition-colors p-1"
+              className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-lg text-muted hover:text-ink-strong transition-colors"
               aria-label="Open sidebar"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
           }
           right={
             <button
+              type="button"
               aria-label="Profile"
               onClick={() => router.push('/profile')}
-              className="w-9 h-9 rounded-full bg-coral flex items-center justify-center shrink-0 hover:bg-coral/85 transition-colors"
+              className="w-10 h-10 rounded-full bg-coral flex items-center justify-center shrink-0 hover:bg-coral/85 transition-colors"
             >
               <span className="text-coral-ink text-sm font-bold leading-none">{initials}</span>
             </button>
@@ -124,13 +131,23 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
               key={selectedList.id}
               list={selectedList}
               initialTodos={initialTodosByList[selectedList.id] ?? []}
+              autoFocusInput={lastCreatedListId === selectedList.id}
               onOpenCountChange={handleOpenCountChange}
             />
           ) : (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6">
-              <div className="text-5xl">✨</div>
-              <h3 className="text-2xl font-bold text-ink-strong">Nothing here yet!</h3>
-              <p className="text-muted text-sm max-w-xs">Open the menu and create your first list to start getting things done.</p>
+              <div className="text-5xl" aria-hidden="true">✨</div>
+              <h1 className="text-2xl font-bold text-ink-strong">Nothing here yet!</h1>
+              <p className="text-muted text-sm max-w-xs">
+                Create a list to organize your tasks and start getting things done.
+              </p>
+              <button
+                type="button"
+                onClick={() => { setAutoOpenCreate(true); setDrawerOpen(true) }}
+                className="mt-2 min-h-[44px] px-6 py-3 rounded-full bg-coral text-coral-ink text-base font-semibold hover:bg-coral/85 transition-colors shadow-sm"
+              >
+                Create your first list
+              </button>
             </div>
           )}
         </main>
