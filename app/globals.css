@@ -4,46 +4,48 @@
 
 :root {
   color-scheme: light;
-  --surface: #ffffff;
-  --surface-muted: #fafafa;
-  --surface-subtle: #f4f4f5;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --ink: #171717;
-  --ink-strong: #27272a;
-  --ink-body: #3f3f46;
-  --ink-secondary: #52525b;
-  --ink-muted: #71717a;
-  --ink-subtle: #a1a1aa;
-  --coral: #ff7f50;
-  --coral-text: #c2410c;
-  --coral-ink: #171717;
-  --turquoise: #40e0d0;
-  --turquoise-text: #0f766e;
-  --turquoise-ink: #171717;
-  --swipe-bg: #71717a;
+  --surface: #fbfdff;
+  --surface-muted: #f0f5f9;
+  --surface-subtle: #e5eef3;
+  --line: #d6e2ea;
+  --line-strong: #bcccd8;
+  --ink: #10201a;
+  --ink-strong: #0c1a15;
+  --ink-body: #1f332b;
+  --ink-secondary: #374f45;
+  --ink-muted: #5a7067;
+  --ink-subtle: #7f948c;
+  --coral: #d13f3f;
+  --coral-text: #a92323;
+  --coral-ink: #ffffff;
+  --turquoise: #1f7a5c;
+  --turquoise-text: #155c44;
+  --turquoise-ink: #ffffff;
+  --gold: #c99738;
+  --swipe-bg: #5a7067;
 }
 
 .dark {
   color-scheme: dark;
-  --surface: #171717;
-  --surface-muted: #0a0a0a;
-  --surface-subtle: #262626;
-  --line: #2e2e2e;
-  --line-strong: #404040;
-  --ink: #ededed;
-  --ink-strong: #ededed;
-  --ink-body: #ededed;
-  --ink-secondary: #d4d4d4;
-  --ink-muted: #a3a3a3;
-  --ink-subtle: #737373;
-  --coral: #ff7f50;
-  --coral-text: #ff9f7a;
-  --coral-ink: #171717;
-  --turquoise: #40e0d0;
-  --turquoise-text: #40e0d0;
-  --turquoise-ink: #171717;
-  --swipe-bg: #404040;
+  --surface: #0e181b;
+  --surface-muted: #081012;
+  --surface-subtle: #18272b;
+  --line: #21343b;
+  --line-strong: #324a53;
+  --ink: #eef4f6;
+  --ink-strong: #f6fafb;
+  --ink-body: #e4edf0;
+  --ink-secondary: #cbd7dc;
+  --ink-muted: #8fa4ab;
+  --ink-subtle: #62787f;
+  --coral: #e05252;
+  --coral-text: #ff9c9c;
+  --coral-ink: #ffffff;
+  --turquoise: #2ea47e;
+  --turquoise-text: #62dfb6;
+  --turquoise-ink: #071912;
+  --gold: #e6b85c;
+  --swipe-bg: #324a53;
 }
 
 @theme inline {
@@ -66,6 +68,7 @@
   --color-turquoise: var(--turquoise);
   --color-turquoise-text: var(--turquoise-text);
   --color-turquoise-ink: var(--turquoise-ink);
+  --color-gold: var(--gold);
   --color-swipe-bg: var(--swipe-bg);
 }
 

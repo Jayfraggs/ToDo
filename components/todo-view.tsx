@@ -27,11 +27,13 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
   const [selectedTodo, setSelectedTodo] = useState<Todo | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  const [searchQuery, setSearchQuery] = useState('')
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
 
   const openCount = todos.filter(t => !t.completed).length
   const completedCount = todos.length - openCount
+  const completionPct = todos.length > 0 ? Math.round((completedCount / todos.length) * 100) : 0
   const prevOpenCountRef = useRef(openCount)
 
   useEffect(() => {
@@ -106,10 +108,16 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
     }
   }
 
+  const normalizedQuery = searchQuery.trim().toLowerCase()
   const sorted = [...todos].sort((a, b) => Number(a.completed) - Number(b.completed))
   const visible = sorted.filter(t => {
-    if (filter === 'open') return !t.completed
-    if (filter === 'done') return t.completed
+    if (filter === 'open' && t.completed) return false
+    if (filter === 'done' && !t.completed) return false
+    if (normalizedQuery) {
+      const inTitle = t.title.toLowerCase().includes(normalizedQuery)
+      const inDesc = (t.description ?? '').toLowerCase().includes(normalizedQuery)
+      return inTitle || inDesc
+    }
     return true
   })
 
@@ -117,11 +125,38 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
     <div className="h-full overflow-y-auto">
       <div className="w-full max-w-3xl mx-auto px-4 md:px-8 py-6 md:py-10 flex flex-col gap-6">
 
-        <div className="flex items-baseline gap-3 flex-wrap">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-strong tracking-tight break-words">{list.title}</h1>
-          <span className="text-sm font-medium text-muted">
-            {openCount} open
-          </span>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-strong tracking-tight break-words">{list.title}</h1>
+            <span className="text-sm font-medium text-muted">
+              {openCount} open
+            </span>
+          </div>
+
+          {todos.length > 0 && (
+            <div className="flex items-center gap-3">
+              <div
+                role="progressbar"
+                aria-label="List completion progress"
+                aria-valuenow={completionPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2 flex-1 overflow-hidden rounded-full bg-surface-subtle"
+              >
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    completionPct === 100
+                      ? 'bg-gradient-to-r from-turquoise to-gold'
+                      : 'bg-turquoise'
+                  }`}
+                  style={{ width: `${completionPct}%` }}
+                />
+              </div>
+              <span className="text-xs font-semibold text-muted whitespace-nowrap tabular-nums">
+                {completedCount} of {todos.length} done ({completionPct}%)
+              </span>
+            </div>
+          )}
         </div>
 
         <AddTodoForm
@@ -138,41 +173,77 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
         />
 
         {todos.length > 0 && (
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div
-              role="group"
-              aria-label="Filter tasks"
-              className="inline-flex rounded-full border border-line bg-surface p-1"
-            >
-              {FILTER_OPTIONS.map(option => {
-                const active = filter === option.value
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(option.value)}
-                    className={`min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
-                      active
-                        ? 'bg-turquoise text-turquoise-ink'
-                        : 'text-muted hover:text-ink-strong'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                )
-              })}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div
+                role="group"
+                aria-label="Filter tasks"
+                className="inline-flex rounded-full border border-line bg-surface p-1"
+              >
+                {FILTER_OPTIONS.map(option => {
+                  const active = filter === option.value
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFilter(option.value)}
+                      className={`min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                        active
+                          ? 'bg-turquoise text-turquoise-ink'
+                          : 'text-muted hover:text-ink-strong'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {completedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearOpen(true)}
+                  className="min-h-[36px] px-3 text-sm font-semibold text-muted hover:text-coral-text transition-colors"
+                >
+                  Clear completed ({completedCount})
+                </button>
+              )}
             </div>
 
-            {completedCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setConfirmClearOpen(true)}
-                className="min-h-[36px] px-3 text-sm font-semibold text-muted hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            <div className="relative">
+              <svg
+                viewBox="0 0 24 24"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-subtle"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                Clear completed ({completedCount})
-              </button>
-            )}
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search tasks..."
+                aria-label="Search tasks"
+                className="w-full rounded-full border border-line bg-surface pl-10 pr-10 py-2.5 text-sm text-ink-body placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-turquoise shadow-xs"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-surface-subtle hover:text-ink-strong transition-colors text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -186,7 +257,11 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
           <p className="text-sm text-muted px-1">No tasks yet. Add one above.</p>
         ) : visible.length === 0 ? (
           <p className="text-sm text-muted px-1">
-            {filter === 'open' ? 'No open tasks.' : 'No completed tasks.'}
+            {normalizedQuery
+              ? `No tasks matching "${searchQuery.trim()}".`
+              : filter === 'open'
+                ? 'No open tasks.'
+                : 'No completed tasks.'}
           </p>
         ) : (
           <ul className="flex flex-col gap-2">

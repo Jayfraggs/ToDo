@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
+import Snowfall from "@/components/snowfall";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className={`${nunito.className} antialiased`}>
+        <Snowfall />
         {children}
       </body>
     </html>

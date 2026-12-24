@@ -1,4 +1,5 @@
 import Navbar from '@/components/navbar'
+import ChristmasCountdown from '@/components/christmas-countdown'
 import Image from 'next/image'
 
 export default function Home() {
@@ -7,7 +8,8 @@ export default function Home() {
       <Navbar />
 
       {/* Mobile layout */}
-      <div className="flex flex-col lg:hidden px-6 pt-16 pb-10 items-center text-center gap-8">
+      <div className="flex flex-col lg:hidden px-6 pt-14 pb-10 items-center text-center gap-7">
+        <ChristmasCountdown />
         <h1 className="text-4xl font-bold text-ink-body leading-snug">
           One place for everything you need to get done.
         </h1>
@@ -30,7 +32,10 @@ export default function Home() {
       </div>
 
       {/* Desktop layout */}
-      <main className="hidden lg:block px-30 pt-24 max-w-2xl">
+      <main className="hidden lg:block px-30 pt-20 max-w-2xl">
+        <div className="mb-6">
+          <ChristmasCountdown />
+        </div>
         <h1 className="text-6xl font-bold text-ink-body leading-snug mb-6">
           One place for everything you need to get done.
         </h1>

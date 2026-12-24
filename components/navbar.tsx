@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Logo from '@/components/logo'
 import ThemeToggle from '@/components/theme-toggle'
+import SnowToggle from '@/components/snow-toggle'
 
 export default function Navbar() {
   return (
@@ -9,6 +10,7 @@ export default function Navbar() {
         <Logo />
       </Link>
       <div className="flex items-center gap-1">
+        <SnowToggle />
         <ThemeToggle />
         <Link
           href="/login"
