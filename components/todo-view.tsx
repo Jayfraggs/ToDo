@@ -134,7 +134,7 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
           </div>
 
           {todos.length > 0 && (
-            <div className="flex items-center gap-3">
+            <div data-tour="progress-bar" className="flex items-center gap-3">
               <div
                 role="progressbar"
                 aria-label="List completion progress"
@@ -173,7 +173,7 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
         />
 
         {todos.length > 0 && (
-          <div className="flex flex-col gap-3">
+          <div data-tour="filters" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div
                 role="group"

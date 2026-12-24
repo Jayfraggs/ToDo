@@ -26,6 +26,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
+      data-tour="theme-toggle"
       aria-label={mounted && dark ? 'Switch to light mode' : 'Switch to dark mode'}
       className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-subtle hover:text-ink-strong transition-colors shrink-0"
     >

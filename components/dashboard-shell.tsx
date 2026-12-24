@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/sidebar'
 import TodoView from '@/components/todo-view'
 import AppHeader from '@/components/app-header'
+import GuidedTour, { TourButton } from '@/components/guided-tour'
 import type { List, Todo } from '@/lib/types'
 type Props = {
   initialLists: List[]
@@ -102,6 +103,7 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
           left={
             <button
               type="button"
+              data-tour="sidebar-btn"
               onClick={() => setDrawerOpen(true)}
               className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-lg text-muted hover:text-ink-strong transition-colors"
               aria-label="Open sidebar"
@@ -112,14 +114,17 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
             </button>
           }
           right={
-            <button
-              type="button"
-              aria-label="Profile"
-              onClick={() => router.push('/profile')}
-              className="w-10 h-10 rounded-full bg-coral flex items-center justify-center shrink-0 hover:bg-coral/85 transition-colors"
-            >
-              <span className="text-coral-ink text-sm font-bold leading-none">{initials}</span>
-            </button>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <TourButton />
+              <button
+                type="button"
+                aria-label="Profile"
+                onClick={() => router.push('/profile')}
+                className="w-10 h-10 rounded-full bg-coral flex items-center justify-center shrink-0 hover:bg-coral/85 transition-colors"
+              >
+                <span className="text-coral-ink text-sm font-bold leading-none">{initials}</span>
+              </button>
+            </div>
           }
         />
 
@@ -152,6 +157,7 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
           )}
         </main>
       </div>
+      <GuidedTour />
     </div>
   )
 }

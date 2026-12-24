@@ -30,6 +30,7 @@ export default function ChristmasCountdown() {
 
   return (
     <span
+      data-tour="countdown"
       className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle/80 px-3 py-1 text-xs font-semibold text-turquoise-text whitespace-nowrap"
       title="Christmas countdown"
     >

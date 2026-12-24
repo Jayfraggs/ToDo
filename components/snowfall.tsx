@@ -90,17 +90,17 @@ export default function Snowfall() {
 
     resize()
 
-    // Scale density cleanly to viewport size without overwhelming the UI
-    const count = Math.min(Math.max(Math.floor((width * height) / 14000), 45), 120)
+    // Scale density cleanly to viewport size for a fuller, sleek snowfall
+    const count = Math.min(Math.max(Math.floor((width * height) / 9000), 75), 185)
     const createFlake = (randomY: boolean): Flake => ({
       x: Math.random() * width,
       y: randomY ? Math.random() * height : -10 - Math.random() * 40,
-      radius: 1.2 + Math.random() * 2.8,
-      speedY: 0.45 + Math.random() * 1.15,
-      speedX: (Math.random() - 0.5) * 0.35,
+      radius: 1.3 + Math.random() * 3.0,
+      speedY: 0.5 + Math.random() * 1.25,
+      speedX: (Math.random() - 0.5) * 0.38,
       swayPhase: Math.random() * Math.PI * 2,
-      swayAmp: 0.3 + Math.random() * 0.7,
-      opacity: 0.35 + Math.random() * 0.5,
+      swayAmp: 0.35 + Math.random() * 0.75,
+      opacity: 0.4 + Math.random() * 0.55,
     })
 
     const flakes: Flake[] = Array.from({ length: count }, () => createFlake(true))

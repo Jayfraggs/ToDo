@@ -30,6 +30,7 @@ export default function SnowToggle() {
     <button
       type="button"
       onClick={handleToggle}
+      data-tour="snow-toggle"
       aria-pressed={mounted ? enabled : undefined}
       aria-label={mounted && enabled ? 'Turn snow off' : 'Turn snow on'}
       title={mounted && enabled ? 'Snow on (click to pause)' : 'Snow off (click to enable)'}
