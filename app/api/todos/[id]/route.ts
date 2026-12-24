@@ -19,14 +19,16 @@ export async function PATCH(
   if (completed !== undefined && typeof completed !== 'boolean') {
     return NextResponse.json({ error: 'completed must be a boolean' }, { status: 400 })
   }
-  if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
-    return NextResponse.json({ error: 'title must be a non-empty string' }, { status: 400 })
+  if (title !== undefined && (typeof title !== 'string' || title.trim().length < 1 || title.trim().length > 500)) {
+    return NextResponse.json({ error: 'title must be between 1 and 500 characters' }, { status: 400 })
   }
   if (description !== undefined && typeof description !== 'string') {
     return NextResponse.json({ error: 'description must be a string' }, { status: 400 })
   }
-  if (deadline !== undefined && deadline !== null && typeof deadline !== 'string') {
-    return NextResponse.json({ error: 'deadline must be a string or null' }, { status: 400 })
+  if (deadline !== undefined && deadline !== null) {
+    if (typeof deadline !== 'string' || Number.isNaN(Date.parse(deadline))) {
+      return NextResponse.json({ error: 'deadline must be a valid date string or null' }, { status: 400 })
+    }
   }
 
   const updates: Record<string, unknown> = {}
@@ -35,6 +37,10 @@ export async function PATCH(
   if (description !== undefined) updates.description = description
   if (deadline !== undefined) updates.deadline = deadline
 
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: 'At least one field is required' }, { status: 400 })
+  }
+
   const { data: todo, error } = await supabase
     .from('todos')
     .update(updates)
@@ -42,7 +48,14 @@ export async function PATCH(
     .select()
     .single()
 
-  if (error || !todo) {
+  if (error) {
+    if (error.code === 'PGRST116') {
+      return NextResponse.json({ error: 'Todo not found' }, { status: 404 })
+    }
+    return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
+  }
+
+  if (!todo) {
     return NextResponse.json({ error: 'Todo not found' }, { status: 404 })
   }
 
@@ -62,7 +75,19 @@ export async function DELETE(
 
   const { id } = await params
 
-  await supabase.from('todos').delete().eq('id', id)
+  const { data, error } = await supabase
+    .from('todos')
+    .delete()
+    .eq('id', id)
+    .select('id')
+
+  if (error) {
+    return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
+  }
+
+  if (!data || data.length === 0) {
+    return NextResponse.json({ error: 'Todo not found' }, { status: 404 })
+  }
 
   return new NextResponse(null, { status: 204 })
 }

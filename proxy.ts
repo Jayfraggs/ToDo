@@ -5,6 +5,10 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const response = NextResponse.next({ request })
 
+  if (pathname === '/api/health') {
+    return response
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -54,6 +58,7 @@ export const config = {
     '/dashboard/:path*',
     '/profile/:path*',
     '/api/todos/:path*',
-    '/api/lists/:path*'
+    '/api/lists/:path*',
+    '/api/profile/:path*'
   ],
 }

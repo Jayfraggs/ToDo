@@ -21,7 +21,7 @@ export async function GET() {
     .order('created_at', { ascending: true })
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
   }
 
   // Step 3: return the results
@@ -38,8 +38,8 @@ export async function POST(request: Request) {
 
   const { title } = await request.json()
 
-  if (!title?.trim()) {
-    return NextResponse.json({ error: 'Title is required' }, { status: 400 })
+  if (typeof title !== 'string' || title.trim().length < 1 || title.trim().length > 100) {
+    return NextResponse.json({ error: 'Title must be between 1 and 100 characters' }, { status: 400 })
   }
 
   const { data, error } = await supabase
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     .single()
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
   }
 
   return NextResponse.json(data, { status: 201 })

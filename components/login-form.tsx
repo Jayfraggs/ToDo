@@ -23,9 +23,7 @@ export default function LoginForm() {
 
     if (error) {
       setError(error.message)
-      console.log('Supabase error:', error)
     } else {
-      console.log('No error, redirecting...')
       router.push('/dashboard')
     }
   }
