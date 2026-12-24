@@ -1,95 +1,114 @@
 # ToDo
 
-A task manager built with Next.js and Supabase. Create lists, add tasks, set deadlines, and track what you've done.
+A full-stack to-do list web app built with Next.js, Supabase, and Tailwind CSS.
 
-## Tech stack
+## What was built
 
-- **Framework** — [Next.js 16](https://nextjs.org) (App Router, Turbopack)
-- **Auth & Database** — [Supabase](https://supabase.com) (Row Level Security, `timestamptz` deadlines)
-- **Styling** — [Tailwind CSS 4](https://tailwindcss.com)
-- **Testing** — [Playwright](https://playwright.dev) (E2E)
-- **Language** — TypeScript, React 19
+- **Authentication:** Sign up, log in, log out, and profile editing/account deletion backed by Supabase Auth.
+- **Multiple lists:** Create, inline rename, and delete lists (with a confirmation dialog warning that items will be deleted too). Each list shows its live open-item count in the sidebar and header.
+- **Tasks:** Add, edit title/description/deadline in a details panel, toggle complete/incomplete (done items stay sorted below open ones with a strike-through and `Done` badge), and delete via a keyboard-reachable button.
+- **Deadlines & overdue state:** Optional date/time deadlines per task, highlighted when overdue (re-evaluated every minute).
+- **Dark mode:** Persistent light/dark toggle (`localStorage` key `theme`) with system-preference default and a pre-paint script to avoid flashing.
+- **Responsive & accessible:** Works on mobile (360px+) and desktop, explicit `viewport` export, 44px mobile tap targets, 16px inputs, `role="dialog"` / Escape handling, `role="alert"` inline errors, and `focus-visible` rings.
+- **End-to-end tests:** Playwright tests covering auth, lists, todos, dark mode, and cross-user isolation.
+- **Health endpoint:** Public `GET /api/health` that performs a trivial query to keep a free Supabase project active and returns only `{ "ok": true }`.
 
-## Features
+## Stack and hosting
 
-- Email/password signup and login
-- Create, rename, and delete todo lists
-- Add, complete, un-complete, and delete tasks
-- Task detail sidebar with description and deadline
-- Overdue deadline indicator (coral tag when past due)
-- Responsive mobile layout with stacked tags
-- User profile with editable name
-- Account deletion
+- **Framework:** Next.js 16 (App Router, `proxy.ts`), React 19, TypeScript
+- **Styling:** Tailwind CSS 4 (semantic CSS variables, class-based dark mode)
+- **Backend / Database:** Supabase Auth + Postgres with Row Level Security (RLS)
+- **Testing:** Playwright + GitHub Actions CI
+- **Hosting:** Vercel (recommended)
 
-## Getting started
+## Run locally
 
 ### Prerequisites
 
-- Node.js 18+
-- A Supabase project with `lists`, `todos`, and `profiles` tables
+- Node.js 20+ and `npm`
+- A Supabase account (free tier works)
 
-### Environment variables
+### 1. Set up Supabase
 
-Create a `.env.local` file in the project root:
+1. Create a new project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, and click **Run**.
+3. Go to **Authentication → Sign In / Providers → Email** and turn **OFF** **Confirm email** so new users can sign up and land directly on `/dashboard`.
+4. Go to **Project Settings → API** and copy your **Project URL** and **anon / publishable** key (never use the service-role key).
 
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env.local` and fill in your values:
+
+```bash
+cp .env.example .env.local
 ```
+
+```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+TEST_EMAIL=test@example.com
+TEST_PASSWORD=your-test-password
 ```
 
-### Install and run
+`TEST_EMAIL` and `TEST_PASSWORD` are only used by legacy Playwright tests that reuse an existing account.
+
+### 3. Install and start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open `http://localhost:3000`.
 
-## Project structure
+## Security notes
 
-```
-app/
-  page.tsx              — Landing page
-  (auth)/login/         — Login
-  (auth)/signup/        — Signup
-  dashboard/            — Main app (lists + todos)
-  profile/              — User profile
-  api/lists/            — Lists CRUD
-  api/todos/            — Todos CRUD
-  api/profile/          — Profile update & account deletion
-components/
-  dashboard-shell.tsx   — Dashboard layout with sidebar drawer
-  sidebar.tsx           — List navigation and creation
-  todo-view.tsx         — Todo list for a selected list
-  todo-list-item.tsx    — Single todo row with overdue logic
-  todo-details-sidebar.tsx — Detail panel (title, description, deadline)
-  add-todo-form.tsx     — New task input
-  profile-form.tsx      — Profile editing and account deletion
-lib/
-  types.ts              — Shared TypeScript types (List, Todo)
-  supabase-browser.ts   — Supabase client (browser)
-  supabase-server.ts    — Supabase client (server)
-```
+- **Passwords:** Handled entirely by Supabase Auth (salted/hashed); the app never stores or logs passwords.
+- **Row Level Security (RLS):** Enabled on `profiles`, `lists`, and `todos` so users can only read and modify their own data. API routes also verify `supabase.auth.getUser()` and check ownership.
+- **No service-role key:** Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are used.
+- **Secrets via env vars:** `.env*` files are gitignored (only `.env.example` is committed). API routes return generic error messages instead of raw database errors.
 
-## Testing
+## Tests
 
-Tests use Playwright and run against `http://localhost:3000`.
-
-To run authenticated tests locally, add to `.env.local`:
-
-```
-TEST_EMAIL=your-test-user@example.com
-TEST_PASSWORD=your-test-password
-```
-
-Then:
+Install Playwright's Chromium browser once if needed:
 
 ```bash
-npm test          # headless
-npm run test:ui   # interactive UI
+npx playwright install chromium
 ```
+
+Run the test suite locally (starts `npm run dev` automatically when `BASE_URL` is unset):
+
+```bash
+npx playwright test --project=chromium
+```
+
+Run against a deployed URL:
+
+```bash
+BASE_URL=https://your-app.vercel.app npx playwright test --project=chromium
+```
+
+- **Isolation tests (`e2e/isolation.spec.ts`):** Uses two separate signed-up browser contexts (User A and User B) to verify User B gets `404` when reading, updating, or deleting User A's lists/todos, sees no data at `/dashboard/<A list id>`, and that signed-out requests get `401` (with `/dashboard` redirecting to `/login`).
+- **Feature tests (`e2e/features.spec.ts`):** Covers list rename, delete confirmation Cancel, live open counts, duplicate signup error, empty-field validation errors, and dark mode persistence across reloads.
+- **CI (`.github/workflows/ci.yml`):** Runs `npx playwright test --project=chromium` on pushes and PRs to `main`. Required secrets: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Optional secrets (legacy fixed-account tests only): `TEST_EMAIL`, `TEST_PASSWORD`.
 
 ## Deployment
 
-Deploy to [Vercel](https://vercel.com) with the same environment variables set in your project settings.
+1. Push the repository to GitHub and import it into Vercel.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel **Settings → Environment Variables** (Production and Preview).
+3. Deploy the app.
+4. In Supabase **Authentication → URL Configuration**, set:
+   - **Site URL:** `https://<your-app>.vercel.app`
+   - **Redirect URLs:** `https://<your-app>.vercel.app/**` and `http://localhost:3000/**`
+
+## Test account
+
+- **Email:** `TEST_ACCOUNT_EMAIL`
+- **Password:** `TEST_ACCOUNT_PASSWORD`
+
+## Known issues / limitations
+
+- Free Supabase projects pause after inactivity (hit `/api/health` or open the app periodically to keep the project active).
+- Email confirmation and password reset are not implemented.
+- Switching away from a list and back in the dashboard remounts `TodoView` from the initial server-loaded `initialTodosByList` snapshot rather than a live client cache.
+- Account deletion relies on a `delete_user` RPC function in Supabase (`supabase/schema.sql` must be checked/updated if you need that RPC in a fresh project).
