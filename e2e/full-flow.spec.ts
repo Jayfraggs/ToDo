@@ -52,9 +52,10 @@ test('complete user journey: login → lists → todos → details → profile �
   const listEntry = page.locator('aside nav > div', { hasText: listName })
   await listEntry.hover()
   await listEntry.getByRole('button', { name: new RegExp(`delete ${listName}`, 'i') }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^delete$/i }).click()
   await expect(listEntry).not.toBeVisible({ timeout: 5000 })
 
   // --- Log out ---
   await page.getByRole('button', { name: /log out/i }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/login')
 })

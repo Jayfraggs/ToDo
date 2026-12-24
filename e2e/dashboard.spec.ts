@@ -18,8 +18,8 @@ test('sidebar opens when hamburger is clicked', async ({ page }) => {
   await expect(page.getByRole('complementary')).toBeVisible()
 })
 
-test('logout redirects to home page', async ({ page }) => {
+test('logout redirects to login page', async ({ page }) => {
   await page.getByRole('button', { name: /open sidebar/i }).click()
   await page.getByRole('button', { name: /log out/i }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/login')
 })

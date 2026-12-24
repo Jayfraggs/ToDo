@@ -17,5 +17,5 @@ test('login shows error on wrong credentials', async ({ page }) => {
   await page.getByRole('button', { name: /log in/i }).click()
 
   await expect(page).not.toHaveURL('/dashboard')
-  await expect(page.getByText(/invalid login credentials/i)).toBeVisible({ timeout: 10000 })
+  await expect(page.getByRole('alert')).toHaveText('Incorrect email or password.', { timeout: 10000 })
 })
