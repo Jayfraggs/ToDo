@@ -7,7 +7,7 @@ export default function LogoutButton() {
 
   async function handleLogout() {
     await supabase.auth.signOut()
-    window.location.href = '/'
+    window.location.href = '/login'
   }
 
   return (

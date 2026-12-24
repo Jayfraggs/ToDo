@@ -4,32 +4,69 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
 
+type Field = 'email' | 'password' | null
+
 export default function LoginForm() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [invalidField, setInvalidField] = useState<Field>(null)
   const [loading, setLoading] = useState(false)
+
+  function clearError(field: Field) {
+    if (invalidField === field || error) {
+      setInvalidField(null)
+      setError(null)
+    }
+  }
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
+    setInvalidField(null)
+
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail) {
+      setInvalidField('email')
+      setError('Email is required.')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setInvalidField('email')
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (!password) {
+      setInvalidField('password')
+      setError('Password is required.')
+      return
+    }
+
     setLoading(true)
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password })
 
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) {
+        if (error.message === 'Invalid login credentials') {
+          setError('Incorrect email or password.')
+        } else {
+          setError('Could not log in. Please try again.')
+        }
+        return
+      }
 
-    setLoading(false)
-
-    if (error) {
-      setError(error.message)
-    } else {
       router.push('/dashboard')
+    } catch {
+      setError('Could not log in. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <label htmlFor="email" className="text-sm font-semibold text-zinc-600">
           Email
@@ -38,8 +75,12 @@ export default function LoginForm() {
           id="email"
           type="email"
           required
+          aria-invalid={invalidField === 'email'}
           value={email}
-          onChange={e => setEmail(e.target.value)}
+          onChange={e => {
+            setEmail(e.target.value)
+            clearError('email')
+          }}
           className="px-4 py-3 rounded-xl border border-zinc-200 text-zinc-700 text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
           placeholder="you@example.com"
         />
@@ -53,14 +94,18 @@ export default function LoginForm() {
           id="password"
           type="password"
           required
+          aria-invalid={invalidField === 'password'}
           value={password}
-          onChange={e => setPassword(e.target.value)}
+          onChange={e => {
+            setPassword(e.target.value)
+            clearError('password')
+          }}
           className="px-4 py-3 rounded-xl border border-zinc-200 text-zinc-700 text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
           placeholder="Your password"
         />
       </div>
 
-      {error && <p className="text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
 
       <button
         type="submit"
