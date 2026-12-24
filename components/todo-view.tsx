@@ -5,6 +5,9 @@ import type { List, Todo } from '@/lib/types'
 import TodoDetailsSidebar from '@/components/todo-details-sidebar'
 import AddTodoForm from '@/components/add-todo-form'
 import TodoListItem from '@/components/todo-list-item'
+import ConfirmDialog from '@/components/confirm-dialog'
+
+type Filter = 'all' | 'open' | 'done'
 
 type Props = {
   list: List
@@ -13,12 +16,22 @@ type Props = {
   onOpenCountChange: (listId: string, openCount: number) => void
 }
 
+const FILTER_OPTIONS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'done', label: 'Done' },
+]
+
 export default function TodoView({ list, initialTodos, autoFocusInput = false, onOpenCountChange }: Props) {
   const [todos, setTodos] = useState<Todo[]>(initialTodos)
   const [selectedTodo, setSelectedTodo] = useState<Todo | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>('all')
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
 
   const openCount = todos.filter(t => !t.completed).length
+  const completedCount = todos.length - openCount
   const prevOpenCountRef = useRef(openCount)
 
   useEffect(() => {
@@ -66,7 +79,39 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
     }
   }
 
+  async function handleClearCompleted() {
+    if (clearing) return
+    setClearing(true)
+    setActionError(null)
+
+    try {
+      const res = await fetch(
+        `/api/todos?list_id=${encodeURIComponent(list.id)}&completed=true`,
+        { method: 'DELETE' }
+      )
+      if (!res.ok) {
+        setConfirmClearOpen(false)
+        setActionError('Could not clear completed tasks. Please try again.')
+        return
+      }
+
+      setTodos(prev => prev.filter(t => !t.completed))
+      if (selectedTodo?.completed) setSelectedTodo(null)
+      setConfirmClearOpen(false)
+    } catch {
+      setConfirmClearOpen(false)
+      setActionError('Could not clear completed tasks. Please try again.')
+    } finally {
+      setClearing(false)
+    }
+  }
+
   const sorted = [...todos].sort((a, b) => Number(a.completed) - Number(b.completed))
+  const visible = sorted.filter(t => {
+    if (filter === 'open') return !t.completed
+    if (filter === 'done') return t.completed
+    return true
+  })
 
   return (
     <div className="h-full overflow-y-auto">
@@ -92,6 +137,45 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
           onAddFailed={tempId => setTodos(prev => prev.filter(t => t.id !== tempId))}
         />
 
+        {todos.length > 0 && (
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div
+              role="group"
+              aria-label="Filter tasks"
+              className="inline-flex rounded-full border border-line bg-surface p-1"
+            >
+              {FILTER_OPTIONS.map(option => {
+                const active = filter === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(option.value)}
+                    className={`min-h-[36px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                      active
+                        ? 'bg-turquoise text-turquoise-ink'
+                        : 'text-muted hover:text-ink-strong'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            {completedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setConfirmClearOpen(true)}
+                className="min-h-[36px] px-3 text-sm font-semibold text-muted hover:text-red-600 dark:hover:text-red-400 transition-colors"
+              >
+                Clear completed ({completedCount})
+              </button>
+            )}
+          </div>
+        )}
+
         {actionError && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400 px-1">
             {actionError}
@@ -100,9 +184,13 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
 
         {todos.length === 0 ? (
           <p className="text-sm text-muted px-1">No tasks yet. Add one above.</p>
+        ) : visible.length === 0 ? (
+          <p className="text-sm text-muted px-1">
+            {filter === 'open' ? 'No open tasks.' : 'No completed tasks.'}
+          </p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {sorted.map(todo => (
+            {visible.map(todo => (
               <TodoListItem
                 key={todo.id}
                 todo={todo}
@@ -124,6 +212,15 @@ export default function TodoView({ list, initialTodos, autoFocusInput = false, o
           setSelectedTodo(updated)
         }}
         onDelete={handleDelete}
+      />
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear completed tasks?"
+        message={`Delete ${completedCount} completed ${completedCount === 1 ? 'task' : 'tasks'} from "${list.title}"? This cannot be undone.`}
+        confirmLabel="Clear completed"
+        busy={clearing}
+        onConfirm={handleClearCompleted}
+        onCancel={() => setConfirmClearOpen(false)}
       />
     </div>
   )

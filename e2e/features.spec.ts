@@ -114,3 +114,51 @@ test('dark mode toggle persists after reload', async ({ page }) => {
     .poll(() => html.evaluate(el => el.classList.contains('dark')))
     .toBe(!initiallyDark)
 })
+
+test('filter tasks (All/Open/Done) and clear completed with confirmation', async ({ page }) => {
+  await signUpRandomUser(page)
+
+  const listName = `Filter List ${Date.now()}`
+  await page.getByRole('button', { name: /create your first list/i }).click()
+  await page.getByPlaceholder('List name').fill(listName)
+  await page.getByRole('button', { name: /^add$/i }).click()
+  await expect(page.getByRole('heading', { name: listName })).toBeVisible({ timeout: 10000 })
+
+  const openTask = `Open Task ${Date.now()}`
+  const doneTask = `Done Task ${Date.now()}`
+  await page.getByPlaceholder('Add a new task...').fill(openTask)
+  await page.getByRole('button', { name: /^add$/i }).click()
+  await expect(page.getByText(openTask)).toBeVisible({ timeout: 5000 })
+
+  await page.getByPlaceholder('Add a new task...').fill(doneTask)
+  await page.getByRole('button', { name: /^add$/i }).click()
+  await expect(page.getByText(doneTask)).toBeVisible({ timeout: 5000 })
+
+  const doneItem = page.locator('li', { hasText: doneTask })
+  await doneItem.getByRole('button', { name: new RegExp(`mark "${doneTask}" complete`, 'i') }).click()
+  await expect(page.getByText('1 open')).toBeVisible()
+
+  const filterGroup = page.getByRole('group', { name: /filter tasks/i })
+  await filterGroup.getByRole('button', { name: 'Open' }).click()
+  await expect(filterGroup.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText(openTask)).toBeVisible()
+  await expect(page.getByText(doneTask)).toHaveCount(0)
+
+  await filterGroup.getByRole('button', { name: 'Done' }).click()
+  await expect(filterGroup.getByRole('button', { name: 'Done' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText(doneTask)).toBeVisible()
+  await expect(page.getByText(openTask)).toHaveCount(0)
+
+  await filterGroup.getByRole('button', { name: 'All' }).click()
+  await expect(filterGroup.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
+
+  await page.getByRole('button', { name: /clear completed/i }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: /clear completed/i }).click()
+
+  await expect(page.getByText(doneTask)).toHaveCount(0)
+  await expect(page.getByText(openTask)).toBeVisible()
+  await expect(page.getByText('1 open')).toBeVisible()
+  await expect(page.getByRole('button', { name: /clear completed/i })).toHaveCount(0)
+})
