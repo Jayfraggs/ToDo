@@ -55,7 +55,7 @@ export default function SwipeableItem({ onDelete, deleteLabel, children }: Props
   return (
     <div className="relative rounded-2xl overflow-hidden">
       <div
-        className="absolute inset-y-0 right-0 flex items-center justify-center bg-zinc-400 rounded-2xl"
+        className="absolute inset-y-0 right-0 flex items-center justify-center bg-swipe-bg rounded-2xl"
         style={{ width: REVEAL_WIDTH }}
       >
         <button

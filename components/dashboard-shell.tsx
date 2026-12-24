@@ -68,11 +68,11 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
   }, [])
 
   return (
-    <div className="flex h-screen bg-white overflow-hidden">
+    <div className="flex h-screen bg-surface overflow-hidden">
       {/* Backdrop */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 bg-black/20 z-20"
+          className="fixed inset-0 bg-black/40 z-20"
           onClick={() => setDrawerOpen(false)}
         />
       )}
@@ -97,7 +97,7 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
           left={
             <button
               onClick={() => setDrawerOpen(true)}
-              className="text-zinc-400 hover:text-zinc-600 transition-colors p-1"
+              className="text-muted hover:text-ink-strong transition-colors p-1"
               aria-label="Open sidebar"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -111,13 +111,13 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
               onClick={() => router.push('/profile')}
               className="w-9 h-9 rounded-full bg-coral flex items-center justify-center shrink-0 hover:bg-coral/85 transition-colors"
             >
-              <span className="text-white text-sm font-bold leading-none">{initials}</span>
+              <span className="text-coral-ink text-sm font-bold leading-none">{initials}</span>
             </button>
           }
         />
 
         <main
-          className="relative flex-1 overflow-hidden bg-zinc-50"
+          className="relative flex-1 overflow-hidden bg-surface-muted"
         >
           {selectedList ? (
             <TodoView
@@ -129,8 +129,8 @@ export default function DashboardShell({ initialLists, initialTodosByList, initi
           ) : (
             <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6">
               <div className="text-5xl">✨</div>
-              <h3 className="text-2xl font-bold text-zinc-800">Nothing here yet!</h3>
-              <p className="text-zinc-400 text-sm max-w-xs">Open the menu and create your first list to start getting things done.</p>
+              <h3 className="text-2xl font-bold text-ink-strong">Nothing here yet!</h3>
+              <p className="text-muted text-sm max-w-xs">Open the menu and create your first list to start getting things done.</p>
             </div>
           )}
         </main>

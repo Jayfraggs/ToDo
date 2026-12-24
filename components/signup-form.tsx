@@ -130,7 +130,7 @@ export default function SignupForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="firstName" className="text-sm font-semibold text-zinc-600">
+        <label htmlFor="firstName" className="text-sm font-semibold text-ink-secondary">
           First name
         </label>
         <input
@@ -143,12 +143,12 @@ export default function SignupForm() {
             setFirstName(e.target.value)
             clearError('firstName')
           }}
-          className="px-4 py-3 rounded-xl border border-zinc-200 text-zinc-700 text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
+          className="px-4 py-3 rounded-xl border border-line bg-surface-muted text-ink-body placeholder:text-subtle text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
           placeholder="Astrid"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="lastName" className="text-sm font-semibold text-zinc-600">
+        <label htmlFor="lastName" className="text-sm font-semibold text-ink-secondary">
           Last name
         </label>
         <input
@@ -161,13 +161,13 @@ export default function SignupForm() {
             setLastName(e.target.value)
             clearError('lastName')
           }}
-          className="px-4 py-3 rounded-xl border border-zinc-200 text-zinc-700 text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
+          className="px-4 py-3 rounded-xl border border-line bg-surface-muted text-ink-body placeholder:text-subtle text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
           placeholder="Lindqvist"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-semibold text-zinc-600">
+        <label htmlFor="email" className="text-sm font-semibold text-ink-secondary">
           Email
         </label>
         <input
@@ -180,13 +180,13 @@ export default function SignupForm() {
             setEmail(e.target.value)
             clearError('email')
           }}
-          className="px-4 py-3 rounded-xl border border-zinc-200 text-zinc-700 text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
+          className="px-4 py-3 rounded-xl border border-line bg-surface-muted text-ink-body placeholder:text-subtle text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
           placeholder="you@example.com"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="text-sm font-semibold text-zinc-600">
+        <label htmlFor="password" className="text-sm font-semibold text-ink-secondary">
           Password
         </label>
         <input
@@ -200,24 +200,24 @@ export default function SignupForm() {
             setPassword(e.target.value)
             clearError('password')
           }}
-          className="px-4 py-3 rounded-xl border border-zinc-200 text-zinc-700 text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
+          className="px-4 py-3 rounded-xl border border-line bg-surface-muted text-ink-body placeholder:text-subtle text-base focus:outline-none focus:ring-2 focus:ring-turquoise"
           placeholder="Min. 6 characters"
         />
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="mt-2 px-6 py-3 bg-coral text-white font-semibold rounded-full hover:bg-coral/85 transition-colors disabled:opacity-50"
+        className="mt-2 px-6 py-3 bg-coral text-coral-ink font-semibold rounded-full hover:bg-coral/85 transition-colors disabled:opacity-50"
       >
         {loading ? 'Creating account…' : 'Create account'}
       </button>
 
-      <p className="text-center text-sm text-zinc-500">
+      <p className="text-center text-sm text-muted">
         Already have an account?{' '}
-        <a href="/login" className="text-coral hover:underline">
+        <a href="/login" className="text-coral-text hover:underline">
           Log in
         </a>
       </p>

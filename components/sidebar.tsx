@@ -139,14 +139,14 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="flex flex-col h-full border-r border-zinc-200 bg-white w-80 shrink-0">
+    <aside className="flex flex-col h-full border-r border-line bg-surface w-80 shrink-0">
       <div className="px-0 flex items-center justify-between" style={{ height: '68px' }}>
         {creating ? (
           <form onSubmit={handleCreate} className="flex gap-1 px-2 w-fit">
             <button
               type="button"
               onClick={() => { setCreating(false); setNewName('') }}
-              className="text-zinc-300 hover:text-zinc-500 transition-colors text-2xl font-light leading-none px-1.5"
+              className="text-subtle hover:text-ink-body transition-colors text-2xl font-light leading-none px-1.5"
               aria-label="Cancel"
             >
               ✕
@@ -161,12 +161,12 @@ export default function Sidebar({
               }}
               onKeyDown={e => e.key === 'Escape' && (setCreating(false), setNewName(''))}
               placeholder="List name"
-              className="w-51 px-3 py-1.5 text-base rounded-lg border border-zinc-200 text-zinc-700 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-turquoise"
+              className="w-51 px-3 py-1.5 text-base rounded-lg border border-line bg-surface-muted text-ink-body placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-turquoise"
             />
             <button
               type="submit"
               disabled={adding}
-              className="text-base font-semibold text-white bg-coral px-2.5 py-1.5 rounded-lg hover:bg-coral/85 transition-colors disabled:opacity-50"
+              className="text-base font-semibold text-coral-ink bg-coral px-2.5 py-1.5 rounded-lg hover:bg-coral/85 transition-colors disabled:opacity-50"
               style={{ marginLeft: '5px' }}
             >
               Add
@@ -176,7 +176,7 @@ export default function Sidebar({
           <>
             <button
               onClick={() => setCreating(true)}
-              className="group flex items-center gap-2 text-zinc-500 pl-3.5 pr-3 py-1.5"
+              className="group flex items-center gap-2 text-muted hover:text-ink-body pl-3.5 pr-3 py-1.5"
             >
               <span className="flex items-center gap-2 transition-transform duration-150 group-hover:scale-110 origin-left">
                 <span className="text-2xl leading-none">+</span>
@@ -186,7 +186,7 @@ export default function Sidebar({
             <button
               onClick={onClose}
               aria-label="Close sidebar"
-              className="mr-3 text-zinc-300 hover:text-zinc-500 transition-colors"
+              className="mr-3 text-subtle hover:text-ink-body transition-colors"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="1.8"/>
@@ -199,7 +199,7 @@ export default function Sidebar({
 
       <nav className="flex-1 overflow-y-auto px-3">
         {lists.length === 0 && (
-          <p className="text-base text-zinc-400 px-3 py-3">No lists yet.</p>
+          <p className="text-base text-muted px-3 py-3">No lists yet.</p>
         )}
         {lists.map(list => {
           const isEditing = editingId === list.id
@@ -209,7 +209,7 @@ export default function Sidebar({
                 className={`group flex items-center justify-between px-3 py-1.5 md:py-2.5 rounded-lg cursor-pointer transition-colors ${
                   selectedId === list.id
                     ? 'bg-turquoise/20'
-                    : 'hover:bg-zinc-100'
+                    : 'hover:bg-surface-subtle'
                 }`}
                 onClick={() => {
                   if (!isEditing) onSelect(list)
@@ -241,10 +241,10 @@ export default function Sidebar({
                       }}
                       aria-label={`Rename ${list.title}`}
                       aria-invalid={Boolean(renameError)}
-                      className="w-full px-2.5 py-1.5 text-base rounded-lg border border-zinc-300 bg-white text-zinc-700 focus:outline-none focus:ring-2 focus:ring-turquoise"
+                      className="w-full px-2.5 py-1.5 text-base rounded-lg border border-line-strong bg-surface text-ink-body focus:outline-none focus:ring-2 focus:ring-turquoise"
                     />
                     {renameError && (
-                      <p role="alert" className="mt-1 text-xs text-red-600 px-1">
+                      <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400 px-1">
                         {renameError}
                       </p>
                     )}
@@ -252,10 +252,10 @@ export default function Sidebar({
                 ) : (
                   <>
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="text-lg font-medium text-zinc-700 truncate">{list.title}</span>
+                      <span className="text-lg font-medium text-ink-body truncate">{list.title}</span>
                       <span
                         aria-label={`${list.open_count} open`}
-                        className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-500"
+                        className="shrink-0 rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-muted"
                       >
                         {list.open_count}
                       </span>
@@ -264,7 +264,7 @@ export default function Sidebar({
                       <button
                         type="button"
                         onClick={e => { e.stopPropagation(); startRename(list) }}
-                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1.5 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-600 transition-all"
+                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1.5 flex items-center justify-center rounded-md text-muted hover:text-ink-strong transition-all"
                         aria-label={`Rename ${list.title}`}
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -275,7 +275,7 @@ export default function Sidebar({
                       <button
                         type="button"
                         onClick={e => { e.stopPropagation(); setPendingDelete(list) }}
-                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1.5 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-600 transition-all text-sm"
+                        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:p-1.5 flex items-center justify-center rounded-md text-muted hover:text-ink-strong transition-all text-sm"
                         aria-label={`Delete ${list.title}`}
                       >
                         ✕
@@ -289,7 +289,7 @@ export default function Sidebar({
         })}
       </nav>
 
-      <div className="p-5 border-t border-zinc-100">
+      <div className="p-5 border-t border-line">
         <LogoutButton />
       </div>
 

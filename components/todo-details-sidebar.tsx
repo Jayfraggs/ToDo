@@ -132,20 +132,20 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/20 z-40"
+        className="fixed inset-0 bg-black/40 z-40"
         onClick={handleSaveAndClose}
       />
 
       {/* Sidebar panel */}
       <aside
-        className="fixed inset-y-0 right-0 w-80 max-w-full bg-white shadow-2xl border-l border-zinc-200 z-50 flex flex-col"
+        className="fixed inset-y-0 right-0 w-80 max-w-full bg-surface shadow-2xl border-l border-line z-50 flex flex-col"
       >
         {/* Top bar: close (left), delete (right) */}
-        <header className="flex items-center justify-between px-4 py-4 border-b border-zinc-100">
+        <header className="flex items-center justify-between px-4 py-4 border-b border-line">
           <button
             onClick={handleSaveAndClose}
             aria-label="Close details"
-            className="text-zinc-300 hover:text-zinc-500 transition-colors p-1"
+            className="text-subtle hover:text-ink-body transition-colors p-1"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="1.6" />
@@ -158,7 +158,7 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
               onClick={handleDelete}
               disabled={deleting}
               aria-label={`Delete ${todo.title}`}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="3 6 5 6 21 6" />
@@ -174,11 +174,11 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
         <div className="flex-1 overflow-y-auto px-6 pb-6 pt-2 flex flex-col gap-8">
           {/* Title */}
           <div className="pt-1 space-y-2">
-            <p className="text-xs font-semibold text-zinc-400 uppercase tracking-[0.12em]">
+            <p className="text-xs font-semibold text-muted uppercase tracking-[0.12em]">
               Task name
             </p>
             {editingTitle ? (
-              <div className="flex w-full items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3 focus-within:ring-2 focus-within:ring-turquoise">
+              <div className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 focus-within:ring-2 focus-within:ring-turquoise">
                 <input
                   autoFocus
                   type="text"
@@ -194,7 +194,7 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
                       e.currentTarget.blur()
                     }
                   }}
-                  className="min-w-0 flex-1 bg-transparent text-base md:text-lg font-semibold text-zinc-800 placeholder:text-zinc-300 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-base md:text-lg font-semibold text-ink-strong placeholder:text-subtle focus:outline-none"
                   placeholder="Todo name"
                 />
                 <span className="w-3.5 shrink-0" aria-hidden="true" />
@@ -203,12 +203,12 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
               <button
                 type="button"
                 onClick={() => setEditingTitle(true)}
-                className="inline-flex w-full items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 cursor-text hover:bg-white hover:border-zinc-300 transition-colors"
+                className="inline-flex w-full items-center gap-3 rounded-2xl border border-line bg-surface-muted px-4 py-3 cursor-text hover:bg-surface hover:border-line-strong transition-colors"
               >
-                <span className="min-w-0 flex-1 truncate text-left text-base md:text-lg font-semibold text-zinc-800">
+                <span className="min-w-0 flex-1 truncate text-left text-base md:text-lg font-semibold text-ink-strong">
                   {draftTitle || 'Todo details'}
                 </span>
-                <span className="shrink-0 text-zinc-300">
+                <span className="shrink-0 text-subtle">
                   <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none">
                     <path d="M11 2l3 3-8 8H3v-3l8-8z" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -219,45 +219,45 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
 
           {/* Description */}
           <section className="space-y-2">
-            <p className="text-xs font-semibold text-zinc-400 uppercase tracking-[0.12em]">
+            <p className="text-xs font-semibold text-muted uppercase tracking-[0.12em]">
               Description
             </p>
-            <div className="min-h-[72px] rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 focus-within:ring-2 focus-within:ring-turquoise">
+            <div className="min-h-[72px] rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink-secondary focus-within:ring-2 focus-within:ring-turquoise">
               <textarea
                 value={draftDescription}
                 onChange={e => setDraftDescription(e.target.value)}
                 placeholder="Add a description for this task..."
-                className="w-full min-h-[64px] resize-none bg-transparent text-sm text-zinc-700 placeholder:text-zinc-300 focus:outline-none"
+                className="w-full min-h-[64px] resize-none bg-transparent text-sm text-ink-body placeholder:text-subtle focus:outline-none"
               />
             </div>
           </section>
 
           {/* Deadline */}
           <section className="space-y-2">
-            <p className="text-xs font-semibold text-zinc-400 uppercase tracking-[0.12em]">
+            <p className="text-xs font-semibold text-muted uppercase tracking-[0.12em]">
               Deadline
             </p>
-            <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-600 space-y-4">
+            <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-secondary space-y-4">
               <div className="flex flex-col gap-3">
                 {/* Date picker */}
                 <div className="flex-1 flex flex-col gap-1.5">
-                  <span className="text-xs text-zinc-400">Date</span>
+                  <span className="text-xs text-muted">Date</span>
                   <input
                     type="date"
                     value={draftDate}
                     onChange={e => setDraftDate(e.target.value)}
-                    className="w-full rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 focus:outline-none focus:ring-2 focus:ring-turquoise appearance-none"
+                    className="w-full rounded-full border border-line bg-surface-muted px-3 py-2 text-sm text-ink-body focus:outline-none focus:ring-2 focus:ring-turquoise appearance-none"
                   />
                 </div>
 
                 {/* Time picker */}
                 <div className="flex-1 flex flex-col gap-1.5">
-                  <span className="text-xs text-zinc-400">Time</span>
+                  <span className="text-xs text-muted">Time</span>
                   <input
                     type="time"
                     value={draftTime}
                     onChange={e => setDraftTime(e.target.value)}
-                    className="w-full rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 focus:outline-none focus:ring-2 focus:ring-turquoise appearance-none"
+                    className="w-full rounded-full border border-line bg-surface-muted px-3 py-2 text-sm text-ink-body focus:outline-none focus:ring-2 focus:ring-turquoise appearance-none"
                   />
                 </div>
               </div>
@@ -265,19 +265,19 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
           </section>
 
           {error && (
-            <p className="text-xs text-red-400">
+            <p className="text-xs text-red-600 dark:text-red-400">
               {error}
             </p>
           )}
         </div>
 
         {/* Footer actions */}
-        <footer className="px-5 py-4 border-t border-zinc-100 bg-zinc-50/80 backdrop-blur-sm">
+        <footer className="px-5 py-4 border-t border-line bg-surface-muted/80 backdrop-blur-sm">
           <div className="flex gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-full border border-zinc-200 text-zinc-600 text-sm font-semibold hover:bg-white hover:border-zinc-300 transition-colors disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-full border border-line text-ink-secondary text-sm font-semibold hover:bg-surface hover:border-line-strong transition-colors disabled:opacity-50"
               disabled={saving}
             >
               Cancel
@@ -285,7 +285,7 @@ export default function TodoDetailsSidebar({ todo, listTitle, onClose, onSaved, 
             <button
               type="button"
               onClick={handleSaveAndClose}
-              className="flex-1 py-2.5 rounded-full bg-coral text-white text-sm font-semibold hover:bg-coral/90 shadow-sm transition-colors disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-full bg-coral text-coral-ink text-sm font-semibold hover:bg-coral/90 shadow-sm transition-colors disabled:opacity-50"
               disabled={saving}
             >
               {saving ? 'Saving…' : 'Done'}

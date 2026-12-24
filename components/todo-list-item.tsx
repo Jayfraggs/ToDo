@@ -36,59 +36,59 @@ export default function TodoListItem({ todo, onToggle, onSelect }: Props) {
 
   return (
     <li
-      className="group flex items-center gap-4 bg-white rounded-2xl px-5 py-4 border border-zinc-100 hover:border-zinc-200 transition-colors shadow-sm cursor-pointer"
+      className="group flex items-center gap-4 bg-surface rounded-2xl px-5 py-4 border border-line hover:border-line-strong transition-colors shadow-sm cursor-pointer"
       onClick={() => onSelect(todo)}
     >
       <button
         onClick={e => { e.stopPropagation(); onToggle(todo) }}
         aria-label={todo.completed ? 'Mark incomplete' : 'Mark complete'}
         className={`w-6 h-6 rounded-lg border-2 shrink-0 flex items-center justify-center transition-all duration-150
-            ${todo.completed ? 'bg-turquoise border-turquoise' : 'border-zinc-300 hover:border-turquoise bg-white'}`}
+            ${todo.completed ? 'bg-turquoise border-turquoise text-turquoise-ink' : 'border-line-strong hover:border-turquoise bg-surface'}`}
       >
         {todo.completed && (
           <svg viewBox="0 0 10 8" className="w-3 h-3" fill="none">
-            <path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M1 4l2.5 2.5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}
       </button>
-  
+
       {/* Title + description — stays flex-1 so it has room */}
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <span
-          className={`text-base font-medium ${todo.completed ? 'line-through text-zinc-400' : 'text-zinc-700'}`}
+          className={`text-base font-medium ${todo.completed ? 'line-through text-subtle' : 'text-ink-body'}`}
         >
           {todo.title}
         </span>
         {todo.description?.trim() && (
           <p
-            className={`text-sm line-clamp-2 ${todo.completed ? 'text-zinc-400' : 'text-zinc-500'}`}
+            className={`text-sm line-clamp-2 ${todo.completed ? 'text-subtle' : 'text-muted'}`}
             title={todo.description.trim()}
           >
             {todo.description.trim()}
           </p>
         )}
       </div>
-  
+
       {/* Tags container: vertical on mobile, horizontal from sm+ */}
       <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2 shrink-0">
         {todo.completed && (
-          <span className="text-sm font-medium text-turquoise bg-turquoise/10 px-3 py-1 rounded-full">
+          <span className="text-sm font-medium text-turquoise-text bg-turquoise/15 px-3 py-1 rounded-full">
             Done
           </span>
         )}
         {deadlineLabel && (
           <span
             className={`text-sm font-medium px-3 py-1 rounded-full ${
-              overdue ? 'text-coral bg-coral/10' : 'text-zinc-500 bg-zinc-100'
+              overdue ? 'text-coral-text bg-coral/15' : 'text-muted bg-surface-subtle'
             }`}
           >
             {deadlineLabel}
           </span>
         )}
       </div>
-  
+
       <span
-        className="shrink-0 text-zinc-300 group-hover:text-zinc-500 transition-colors"
+        className="shrink-0 text-subtle group-hover:text-ink-body transition-colors"
         aria-hidden
       >
         <svg viewBox="0 0 16 16" className="w-5 h-5" fill="currentColor">

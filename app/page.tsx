@@ -3,20 +3,20 @@ import Image from 'next/image'
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-surface overflow-x-hidden">
       <Navbar />
 
       {/* Mobile layout */}
       <div className="flex flex-col lg:hidden px-6 pt-16 pb-10 items-center text-center gap-8">
-        <h1 className="text-4xl font-bold text-zinc-700 leading-snug">
+        <h1 className="text-4xl font-bold text-ink-body leading-snug">
           One place for everything you need to get done.
         </h1>
-        <p className="text-base text-zinc-500 leading-relaxed">
+        <p className="text-base text-muted leading-relaxed">
           ToDo keeps all your tasks in one place. Create lists, add tasks, and check them off as you go.
         </p>
         <a
           href="/signup"
-          className="inline-block px-10 py-4 text-base font-semibold text-white bg-coral rounded-full hover:bg-coral/85 transition-colors"
+          className="inline-block px-10 py-4 text-base font-semibold text-coral-ink bg-coral rounded-full hover:bg-coral/85 transition-colors"
         >
           Get started for free
         </a>
@@ -31,15 +31,15 @@ export default function Home() {
 
       {/* Desktop layout */}
       <main className="hidden lg:block px-30 pt-24 max-w-2xl">
-        <h1 className="text-6xl font-bold text-zinc-700 leading-snug mb-6">
+        <h1 className="text-6xl font-bold text-ink-body leading-snug mb-6">
           One place for everything you need to get done.
         </h1>
-        <p className="text-lg text-zinc-500 leading-relaxed mb-10">
+        <p className="text-lg text-muted leading-relaxed mb-10">
           ToDo keeps all your tasks in one place. Create lists, add tasks, and check them off as you go.
         </p>
         <a
           href="/signup"
-          className="inline-block px-12 py-4 text-base font-semibold text-white bg-coral rounded-full hover:bg-coral/85 transition-colors"
+          className="inline-block px-12 py-4 text-base font-semibold text-coral-ink bg-coral rounded-full hover:bg-coral/85 transition-colors"
         >
           Get started for free
         </a>

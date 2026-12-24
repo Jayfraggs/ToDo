@@ -1,41 +1,92 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --surface: #ffffff;
+  --surface-muted: #fafafa;
+  --surface-subtle: #f4f4f5;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --ink: #171717;
+  --ink-strong: #27272a;
+  --ink-body: #3f3f46;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --ink-subtle: #a1a1aa;
+  --coral: #ff7f50;
+  --coral-text: #c2410c;
+  --coral-ink: #171717;
+  --turquoise: #40e0d0;
+  --turquoise-text: #0f766e;
+  --turquoise-ink: #171717;
+  --swipe-bg: #71717a;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface: #171717;
+  --surface-muted: #0a0a0a;
+  --surface-subtle: #262626;
+  --line: #2e2e2e;
+  --line-strong: #404040;
+  --ink: #ededed;
+  --ink-strong: #ededed;
+  --ink-body: #ededed;
+  --ink-secondary: #d4d4d4;
+  --ink-muted: #a3a3a3;
+  --ink-subtle: #737373;
+  --coral: #ff7f50;
+  --coral-text: #ff9f7a;
+  --coral-ink: #171717;
+  --turquoise: #40e0d0;
+  --turquoise-text: #40e0d0;
+  --turquoise-ink: #171717;
+  --swipe-bg: #404040;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-coral: #FF7F50;
-  --color-turquoise: #40E0D0;
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-body: var(--ink-body);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-muted: var(--ink-muted);
+  --color-subtle: var(--ink-subtle);
+  --color-coral: var(--coral);
+  --color-coral-text: var(--coral-text);
+  --color-coral-ink: var(--coral-ink);
+  --color-turquoise: var(--turquoise);
+  --color-turquoise-text: var(--turquoise-text);
+  --color-turquoise-ink: var(--turquoise-ink);
+  --color-swipe-bg: var(--swipe-bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.125rem;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 1.125rem; /* 18px */
-}
+  h1, h2, h3, h4 {
+    color: var(--ink-body);
+    font-weight: 700;
+  }
 
-h1, h2, h3, h4 {
-  color: #3f3f46; /* zinc-700 */
-  font-weight: 700;
-}
+  p {
+    color: var(--ink-muted);
+  }
 
-p {
-  color: #71717a; /* zinc-500 */
-}
-
-button, a[href] {
-  font-size: 1.125rem; /* match body */
-  font-weight: 600;
+  button, a[href] {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
 }

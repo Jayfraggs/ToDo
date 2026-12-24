@@ -4,12 +4,12 @@ import Link from 'next/link'
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-surface">
       <AppHeader
         left={
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-muted transition-colors hover:bg-surface-subtle hover:text-ink-body"
             aria-label="Back to home"
           >
             <svg viewBox="0 0 16 16" className="h-5 w-5 shrink-0" fill="none">
@@ -21,9 +21,9 @@ export default function LoginPage() {
       />
 
       <div className="flex flex-1 flex-col items-center px-4 py-8 md:py-12">
-        <div className="w-full max-w-md border-2 border-zinc-200 rounded-2xl p-8 md:p-14">
-          <h1 className="text-4xl font-bold text-zinc-700 mb-2 text-center">Welcome back</h1>
-          <p className="text-zinc-500 mb-8 text-center">Log in to your account</p>
+        <div className="w-full max-w-md border-2 border-line bg-surface rounded-2xl p-8 md:p-14">
+          <h1 className="text-4xl font-bold text-ink-body mb-2 text-center">Welcome back</h1>
+          <p className="text-muted mb-8 text-center">Log in to your account</p>
           <LoginForm />
         </div>
       </div>

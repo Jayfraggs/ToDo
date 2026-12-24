@@ -61,19 +61,19 @@ export default function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl"
+        className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-xl"
       >
-        <h3 id={titleId} className="text-lg font-bold text-zinc-800">
+        <h3 id={titleId} className="text-lg font-bold text-ink-strong">
           {title}
         </h3>
-        <p className="mt-2 text-sm text-zinc-600">{message}</p>
+        <p className="mt-2 text-sm text-ink-secondary">{message}</p>
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             ref={cancelRef}
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="min-h-[44px] rounded-full border border-zinc-200 px-5 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 transition-colors disabled:opacity-50"
+            className="min-h-[44px] rounded-full border border-line px-5 py-2 text-sm font-semibold text-ink-body hover:bg-surface-subtle transition-colors disabled:opacity-50"
           >
             Cancel
           </button>

@@ -56,8 +56,8 @@ export default function TodoView({ list, initialTodos, onOpenCountChange }: Prop
       <div className="w-full max-w-3xl mx-auto px-4 md:px-8 py-6 md:py-10 flex flex-col gap-6">
 
         <div className="flex items-baseline gap-3 flex-wrap">
-          <h2 className="text-4xl font-extrabold text-zinc-800 tracking-tight">{list.title}</h2>
-          <span className="text-sm font-medium text-zinc-400">
+          <h2 className="text-4xl font-extrabold text-ink-strong tracking-tight">{list.title}</h2>
+          <span className="text-sm font-medium text-muted">
             {openCount} open
           </span>
         </div>
@@ -75,7 +75,7 @@ export default function TodoView({ list, initialTodos, onOpenCountChange }: Prop
         />
 
         {todos.length === 0 ? (
-          <p className="text-sm text-zinc-400 px-1">No tasks yet - add one above.</p>
+          <p className="text-sm text-muted px-1">No tasks yet - add one above.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {sorted.map(todo => (

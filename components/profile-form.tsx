@@ -46,8 +46,8 @@ function EditableField({
 
   return (
     <div className="space-y-2">
-      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">{label}</span>
-      <div className="group flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 focus-within:ring-2 focus-within:ring-turquoise transition-shadow">
+      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
+      <div className="group flex items-center gap-3 rounded-2xl border border-line bg-surface-muted px-4 py-3 focus-within:ring-2 focus-within:ring-turquoise transition-shadow">
         <input
           type="text"
           value={draft}
@@ -61,14 +61,14 @@ function EditableField({
             if (e.key === 'Enter') { e.preventDefault(); confirm(); (e.target as HTMLInputElement).blur() }
             if (e.key === 'Escape') { revert(); (e.target as HTMLInputElement).blur() }
           }}
-          className="min-w-0 flex-1 bg-transparent text-base font-medium text-zinc-800 placeholder:text-zinc-300 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-base font-medium text-ink-strong placeholder:text-subtle focus:outline-none"
           placeholder={`Add ${label.toLowerCase()}`}
         />
         {focused && isDirty && isValid && (
           <button
             type="button"
             onMouseDown={e => { e.preventDefault(); confirm() }}
-            className="shrink-0 text-turquoise hover:text-turquoise/70 transition-colors"
+            className="shrink-0 text-turquoise-text hover:opacity-70 transition-opacity"
             aria-label="Confirm"
           >
             <svg viewBox="0 0 16 16" className="w-4 h-4" fill="none">
@@ -79,7 +79,7 @@ function EditableField({
         {(!focused || !isDirty) && (
           <svg
             viewBox="0 0 16 16"
-            className={`w-3.5 h-3.5 shrink-0 transition-opacity ${focused ? 'opacity-40' : 'opacity-0 group-hover:opacity-20'}`}
+            className={`w-3.5 h-3.5 shrink-0 text-subtle transition-opacity ${focused ? 'opacity-60' : 'opacity-0 group-hover:opacity-40'}`}
             fill="none"
             aria-hidden
           >
@@ -140,12 +140,12 @@ export default function ProfileForm({ initials, firstName, lastName, email }: Pr
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50">
+    <div className="flex min-h-screen flex-col bg-surface-muted">
       <AppHeader
         left={
           <button
             onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-muted transition-colors hover:bg-surface-subtle hover:text-ink-strong"
             aria-label="Back to dashboard"
           >
             <svg viewBox="0 0 16 16" className="h-5 w-5 shrink-0" fill="none">
@@ -159,28 +159,28 @@ export default function ProfileForm({ initials, firstName, lastName, email }: Pr
       <main className="flex flex-1 flex-col overflow-y-auto px-4 md:px-8 py-6 md:py-10">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8">
           {/* Profile card — same style as todo list cards */}
-          <section className="rounded-2xl border border-zinc-100 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
             <div className="flex flex-col items-center gap-4 pb-6">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-coral shadow-sm">
-                <span className="text-xl font-bold tracking-tight text-white">{initials}</span>
+                <span className="text-xl font-bold tracking-tight text-coral-ink">{initials}</span>
               </div>
               <div className="text-center">
-                <h2 className="text-lg font-semibold text-zinc-800">
+                <h2 className="text-lg font-semibold text-ink-strong">
                   {[first, last].filter(Boolean).join(' ') || 'Your name'}
                 </h2>
-                <p className="mt-0.5 text-sm text-zinc-500">{email}</p>
+                <p className="mt-0.5 text-sm text-muted">{email}</p>
               </div>
             </div>
 
             <div className="space-y-6 pt-2">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">Profile details</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Profile details</h3>
               <div className="flex flex-col gap-6">
                 <EditableField label="First name" value={first} onConfirm={v => { setFirst(v); handleSave(v, last) }} />
                 <EditableField label="Last name" value={last} onConfirm={v => { setLast(v); handleSave(first, v) }} />
                 <div className="space-y-2">
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">Email</span>
-                  <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3">
-                    <span className="text-base text-zinc-600">{email}</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Email</span>
+                  <div className="rounded-2xl border border-line bg-surface-muted px-4 py-3">
+                    <span className="text-base text-ink-secondary">{email}</span>
                   </div>
                 </div>
               </div>
@@ -188,9 +188,9 @@ export default function ProfileForm({ initials, firstName, lastName, email }: Pr
 
             {/* Status */}
             <div className="mt-5 min-h-[1.25rem]">
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              {saved && <p className="text-sm font-medium text-turquoise">Saved</p>}
-              {saving && <p className="text-sm text-zinc-400">Saving…</p>}
+              {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+              {saved && <p className="text-sm font-medium text-turquoise-text">Saved</p>}
+              {saving && <p className="text-sm text-muted">Saving…</p>}
             </div>
           </section>
 
@@ -199,24 +199,24 @@ export default function ProfileForm({ initials, firstName, lastName, email }: Pr
             <div className="flex justify-center">
               <LogoutButton />
             </div>
-            <div className="border-t border-zinc-200 pt-6">
+            <div className="border-t border-line pt-6">
               {!confirmDelete ? (
                 <button
                   onClick={() => setConfirmDelete(true)}
-                  className="text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-600"
+                  className="text-sm font-medium text-muted transition-colors hover:text-ink-strong"
                 >
                   Delete account
                 </button>
               ) : (
-                <div className="flex flex-col gap-4 rounded-2xl border border-red-100 bg-red-50/50 p-4">
-                  <p className="text-sm text-zinc-600">
+                <div className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/30 p-4">
+                  <p className="text-sm text-ink-secondary">
                     This will permanently delete your account and all your data. This action cannot be undone.
                   </p>
                   <div className="flex gap-3">
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="flex-1 rounded-full bg-coral py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral/90"
+                      className="flex-1 rounded-full bg-coral py-2.5 text-sm font-semibold text-coral-ink transition-colors hover:bg-coral/90"
                     >
                       Cancel
                     </button>
@@ -224,7 +224,7 @@ export default function ProfileForm({ initials, firstName, lastName, email }: Pr
                       type="button"
                       onClick={handleDelete}
                       disabled={deleting}
-                      className="flex-1 rounded-full border border-zinc-300 bg-white py-2.5 text-sm font-semibold text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-700 disabled:opacity-50"
+                      className="flex-1 rounded-full border border-line-strong bg-surface py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-strong disabled:opacity-50"
                     >
                       {deleting ? 'Deleting…' : 'Yes, delete'}
                     </button>
